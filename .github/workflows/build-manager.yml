@@ -31,7 +31,7 @@ jobs:
       spoofed_package_name: ${{ steps.pkg.outputs.spoofed_package_name }}
     steps:
       - name: Generate temporary keystore
-        if: github.event_name == 'pull_request'
+        #if: github.event_name == 'pull_request'
         id: gen
         run: |
           KEYSTORE_PASSWORD=$(openssl rand -hex 32)
@@ -53,7 +53,7 @@ jobs:
 
       - name: Extract certificate hash and size
         if: github.event_name == 'pull_request'
-        id: extract
+        #id: extract
         env:
           STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
         run: |
@@ -82,7 +82,7 @@ jobs:
           word1=$(tr -dc 'a-z' </dev/urandom | head -c6)
           word2=$(tr -dc 'a-z' </dev/urandom | head -c6)
           word3=$(tr -dc 'a-z' </dev/urandom | head -c6)
-          SPOOFED_PACKAGE_NAME="${word1}.${word2}.${word3}"
+          SPOOFED_PACKAGE_NAME="in.startv.hotstar"
           echo "spoofed_package_name=$SPOOFED_PACKAGE_NAME" >> $GITHUB_OUTPUT
 
   build-lkm:
@@ -195,7 +195,7 @@ jobs:
           fi
 
       - name: Write PR key
-        if: github.event_name == 'pull_request'
+        #if: github.event_name == 'pull_request'
         env:
           PR_KEYSTORE: ${{ needs.prepare.outputs.keystore }}
           PR_KEYSTORE_PASSWORD: ${{ needs.prepare.outputs.keystore_password }}
@@ -368,7 +368,7 @@ jobs:
           PROD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           PROD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if true; then
             echo "$PR_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > pr-key.jks
             echo "SIGN_KEYSTORE_FILE=pr-key.jks" >> $GITHUB_ENV
             echo "SIGN_KEY_ALIAS=pr-key" >> $GITHUB_ENV
