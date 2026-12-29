@@ -61,7 +61,7 @@ object Natives {
 
     val version: Int
         get() = if (rootAvailable()) MINIMAL_SUPPORTED_KERNEL else 0
-Use code with caution.
+
     
 
     val isSafeMode: Boolean
