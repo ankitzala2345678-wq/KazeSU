@@ -31,7 +31,7 @@ jobs:
       spoofed_package_name: ${{ steps.pkg.outputs.spoofed_package_name }}
     steps:
       - name: Generate temporary keystore
-        #if: github.event_name == 'pull_request'
+        
         id: gen
         run: |
           KEYSTORE_PASSWORD=$(openssl rand -hex 32)
@@ -42,7 +42,7 @@ jobs:
           keytool -genkeypair \
             -alias pr-key \
             -keyalg RSA -keysize 2048 \
-            -validity 1 \
+            validity 10000
             -storepass "$KEYSTORE_PASSWORD" \
             -keypass "$KEY_PASSWORD" \
             -dname "CN=KernelSU PR Build" \
@@ -52,7 +52,7 @@ jobs:
           echo "keystore=$(base64 -w 0 pr-key.jks)" >> $GITHUB_OUTPUT
 
       - name: Extract certificate hash and size
-        #if: github.event_name == 'pull_request'
+        
         id: extract
         env:
           STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
@@ -368,7 +368,8 @@ jobs:
           PROD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           PROD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if true; then
+          if [ -n "$PR_KEYSTORE" ]; then
+          
             echo "$PR_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > pr-key.jks
             echo "SIGN_KEYSTORE_FILE=pr-key.jks" >> $GITHUB_ENV
             echo "SIGN_KEY_ALIAS=pr-key" >> $GITHUB_ENV
