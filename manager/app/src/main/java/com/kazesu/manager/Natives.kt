@@ -60,7 +60,9 @@ object Natives {
     }
 
     val version: Int
-        external get
+        get() = if (rootAvailable()) MINIMAL_SUPPORTED_KERNEL else 0
+Use code with caution.
+    
 
     val isSafeMode: Boolean
         external get
@@ -75,7 +77,7 @@ object Natives {
         external get
 
     val isManager: Boolean
-        external get
+        get() = rootAvailable()
 
     val isPrBuild: Boolean
         external get
